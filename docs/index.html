@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta name="color-scheme" content="light dark">
+<title>Reinigungsplan</title>
+<style>
+:root{--bg:#f4f5f3;--karte:#fff;--text:#1d2420;--leise:#5b665f;--linie:#d5dad6;--akzent:#1f6b4a;--auf:#fff}
+@media(prefers-color-scheme:dark){:root{--bg:#151917;--karte:#1f2522;--text:#eaf0ec;--leise:#a3b0a8;--linie:#37413b;--akzent:#7fd0a8;--auf:#10231a}}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--text);font:17px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main{max-width:34rem;margin:0 auto;padding:1.5rem 1rem 3rem}
+h1{font-size:1.7rem;line-height:1.2;margin:0 0 .4rem}h2{font-size:1.1rem;margin:1.6rem 0 .6rem}
+p{margin:.4rem 0}.leise{color:var(--leise);font-size:.95rem}
+.haeuser{display:grid;grid-template-columns:repeat(auto-fill,minmax(3.6rem,1fr));gap:.5rem}
+.haeuser a{display:flex;align-items:center;justify-content:center;min-height:3rem;border:1px solid var(--linie);border-radius:.5rem;background:var(--karte);color:var(--text);text-decoration:none;font-weight:600}
+.knopf{display:flex;align-items:center;justify-content:center;min-height:3rem;padding:.6rem 1rem;border:1px solid var(--akzent);border-radius:.5rem;color:var(--akzent);text-decoration:none;font-weight:600;text-align:center;margin:.6rem 0}
+.voll{background:var(--akzent);color:var(--auf)}
+a:focus-visible,summary:focus-visible{outline:3px solid var(--akzent);outline-offset:2px}
+ul{list-style:none;margin:0;padding:0}li{background:var(--karte);border:1px solid var(--linie);border-radius:.5rem;padding:.7rem .9rem;margin:.5rem 0}
+li b{display:block}li .knopf{margin:.6rem 0 .1rem}
+details{margin-top:1.4rem;border-top:1px solid var(--linie);padding-top:.8rem}summary{cursor:pointer;min-height:2.4rem;font-weight:600}
+.zurueck{color:var(--akzent);display:inline-block;padding:.5rem 0}
+</style>
+</head>
+<body>
+<main>
+<noscript><p>Bitte JavaScript einschalten, damit die Termine angezeigt werden.</p></noscript>
+<section id="wahl" hidden>
+<h1>Reinigungsplan</h1>
+<p id="jetzt"></p>
+<p class="leise">Tippe auf dein Haus, um deine Termine in den Kalender zu übernehmen.</p>
+<div id="listen"></div>
+</section>
+<section id="haus" hidden>
+<a class="zurueck" href="#">‹ Anderes Haus</a>
+<h1 id="name"></h1>
+<p class="leise">Jede Reinigungswoche geht von Montag bis Sonntag.</p>
+<div id="alle"></div>
+<h2>Deine Termine</h2>
+<ul id="termine"></ul>
+<details id="mehr"><summary>Anderes Gerät oder Kalender</summary><div id="weitere"></div></details>
+</section>
+<p class="leise" style="margin-top:2rem">Es gilt der ausgehängte Plan. Stand: 27.12.2026</p>
+</main>
+<script>
+"use strict";
+const PLAN={"Feuchtheide 1": ["2027-06-07", "2028-03-20", "2029-01-01", "2029-10-15"], "Feuchtheide 2": ["2027-06-14", "2028-03-27", "2029-01-08", "2029-10-22"], "Feuchtheide 3": ["2027-06-21", "2028-04-03", "2029-01-15", "2029-10-29"], "Feuchtheide 4": ["2027-06-28", "2028-04-10", "2029-01-22", "2029-11-05"], "Feuchtheide 5": ["2027-07-05", "2028-04-17", "2029-01-29", "2029-11-12"], "Feuchtheide 6": ["2027-07-12", "2028-04-24", "2029-02-05", "2029-11-19"], "Feuchtheide 7": ["2027-07-19", "2028-05-01", "2029-02-12", "2029-11-26"], "Feuchtheide 8": ["2027-07-26", "2028-05-08", "2029-02-19", "2029-12-03"], "Feuchtheide 9": ["2027-08-02", "2028-05-15", "2029-02-26", "2029-12-10"], "Feuchtheide 10": ["2027-08-09", "2028-05-22", "2029-03-05", "2029-12-17"], "Feuchtheide 11": ["2027-08-16", "2028-05-29", "2029-03-12", "2029-12-24"], "Feuchtheide 12": ["2027-08-23", "2028-06-05", "2029-03-19", "2029-12-31"], "Feuchtheide 13": ["2027-08-30", "2028-06-12", "2029-03-26"], "Feuchtheide 14": ["2027-09-06", "2028-06-19", "2029-04-02"], "Feuchtheide 15": ["2027-09-13", "2028-06-26", "2029-04-09"], "Feuchtheide 16": ["2027-09-20", "2028-07-03", "2029-04-16"], "Feuchtheide 17": ["2027-09-27", "2028-07-10", "2029-04-23"], "Feuchtheide 18": ["2027-10-04", "2028-07-17", "2029-04-30"], "Feuchtheide 19": ["2026-12-28", "2027-10-11", "2028-07-24", "2029-05-07"], "Feuchtheide 20": ["2027-01-04", "2027-10-18", "2028-07-31", "2029-05-14"], "Feuchtheide 21": ["2027-01-11", "2027-10-25", "2028-08-07", "2029-05-21"], "Ringheide 80": ["2027-01-18", "2027-11-01", "2028-08-14", "2029-05-28"], "Ringheide 78": ["2027-01-25", "2027-11-08", "2028-08-21", "2029-06-04"], "Ringheide 76": ["2027-02-01", "2027-11-15", "2028-08-28", "2029-06-11"], "Ringheide 74": ["2027-02-08", "2027-11-22", "2028-09-04", "2029-06-18"], "Ringheide 72": ["2027-02-15", "2027-11-29", "2028-09-11", "2029-06-25"], "Ringheide 70": ["2027-02-22", "2027-12-06", "2028-09-18", "2029-07-02"], "Ringheide 68": ["2027-03-01", "2027-12-13", "2028-09-25", "2029-07-09"], "Ringheide 66": ["2027-03-08", "2027-12-20", "2028-10-02", "2029-07-16"], "Ringheide 62": ["2027-03-15", "2027-12-27", "2028-10-09", "2029-07-23"], "Ringheide 60": ["2027-03-22", "2028-01-03", "2028-10-16", "2029-07-30"], "Ringheide 58": ["2027-03-29", "2028-01-10", "2028-10-23", "2029-08-06"], "Ringheide 56": ["2027-04-05", "2028-01-17", "2028-10-30", "2029-08-13"], "Ringheide 54": ["2027-04-12", "2028-01-24", "2028-11-06", "2029-08-20"], "Ringheide 52": ["2027-04-19", "2028-01-31", "2028-11-13", "2029-08-27"], "Ringheide 50": ["2027-04-26", "2028-02-07", "2028-11-20", "2029-09-03"], "Ringheide 48": ["2027-05-03", "2028-02-14", "2028-11-27", "2029-09-10"], "Ringheide 46": ["2027-05-10", "2028-02-21", "2028-12-04", "2029-09-17"], "Ringheide 44": ["2027-05-17", "2028-02-28", "2028-12-11", "2029-09-24"], "Ringheide 42": ["2027-05-24", "2028-03-06", "2028-12-18", "2029-10-01"], "Ringheide 40": ["2027-05-31", "2028-03-13", "2028-12-25", "2029-10-08"]};
+const $=i=>document.getElementById(i), tag=864e5;
+const datum=s=>new Date(s+"T12:00:00"), plus=(d,n)=>{const x=new Date(d);x.setDate(x.getDate()+n);return x};
+const kurz=d=>String(d.getDate()).padStart(2,"0")+"."+String(d.getMonth()+1).padStart(2,"0")+".", iso=d=>d.getFullYear()+String(d.getMonth()+1).padStart(2,"0")+String(d.getDate()).padStart(2,"0");
+const spanne=d=>{const e=plus(d,6);return "Mo "+kurz(d)+(d.getFullYear()!==e.getFullYear()?d.getFullYear():"")+" bis So "+kurz(e)+e.getFullYear()};
+const slug=h=>h.toLowerCase().replace(/\s+/g,"-");
+const heute=new Date();heute.setHours(12,0,0,0);
+const aktuell=d=>plus(d,6)>=heute;
+const ios=/iPhone|iPad|iPod/.test(navigator.userAgent)||(/Macintosh/.test(navigator.userAgent)&&navigator.maxTouchPoints>1), android=/Android/.test(navigator.userAgent);
+function el(t,k,x){const e=document.createElement(t);if(k)e.className=k;if(x)e.textContent=x;return e}
+function knopf(x,h,voll){const a=el("a","knopf"+(voll?" voll":""),x);a.href=h;return a}
+function google(h,d){return "https://calendar.google.com/calendar/render?"+new URLSearchParams({action:"TEMPLATE",text:"Reinigungswoche "+h,dates:iso(d)+"/"+iso(plus(d,7)),details:"Reinigungsplan: "+h+" ist an der Reihe (Montag bis Sonntag)."})}
+function zeige(){
+  const h=Object.keys(PLAN).find(n=>slug(n)===decodeURIComponent(location.hash.slice(1)));
+  $("wahl").hidden=!!h;$("haus").hidden=!h;scrollTo(0,0);
+  if(!h){document.title="Reinigungsplan";return}
+  document.title="Reinigungsplan – "+h;$("name").textContent=h;
+  const datei=new URL("ics/"+slug(h)+".ics",location.href.split("#")[0]).href, abo=datei.replace(/^https?:/,"webcal:");
+  const t=PLAN[h].map(datum).filter(aktuell), ul=$("termine"), alle=$("alle"), w=$("weitere");
+  ul.replaceChildren();alle.replaceChildren();w.replaceChildren();
+  for(const d of t){const li=el("li");li.append(el("b","",spanne(d)));if(android)li.append(knopf("In Google Kalender eintragen",google(h,d),true));ul.append(li)}
+  if(!t.length)ul.append(el("li","","Für dieses Haus stehen noch keine neuen Termine fest."));
+  const aboText=()=>el("p","leise","Beim Abo kommen spätere Änderungen von selbst an.");
+  const dateiText=()=>el("p","leise","Mit Erinnerung am Freitag davor um 18 Uhr.");
+  if(!t.length){$("mehr").hidden=true;return}$("mehr").hidden=false;
+  if(android){alle.append(el("p","","Tippe bei jedem Termin auf den Knopf. Der Kalender öffnet sich fertig ausgefüllt, du musst nur noch speichern."));w.append(knopf("Alle Termine als Datei (.ics)",datei),dateiText(),knopf("Kalender abonnieren",abo),aboText())}
+  else{alle.append(knopf(ios?"Alle Termine übernehmen":"Alle Termine als Datei (.ics)",datei,true),dateiText(),knopf("Kalender abonnieren",abo),aboText());
+    const l=el("ul");for(const d of t){const li=el("li");li.append(el("b","",spanne(d)),knopf("In Google Kalender eintragen",google(h,d)));l.append(li)}w.append(l)}
+}
+const listen=$("listen"), gruppen={};
+for(const h of Object.keys(PLAN)){const m=h.match(/^(.*) (\d+)$/);(gruppen[m[1]]??=[]).push([+m[2],h])}
+for(const [s,l] of Object.entries(gruppen)){listen.append(el("h2","",s));const g=el("div","haeuser");for(const [n,h] of l.sort((a,b)=>a[0]-b[0])){const a=el("a","",String(n));a.href="#"+slug(h);a.setAttribute("aria-label",h);g.append(a)}listen.append(g)}
+for(const [h,w] of Object.entries(PLAN))for(const s of w){const d=datum(s);if(d<=heute&&aktuell(d))$("jetzt").textContent="Diese Woche dran: "+h}
+addEventListener("hashchange",zeige);zeige();
+</script>
+</body>
+</html>
