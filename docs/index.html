@@ -31,7 +31,7 @@ details{margin-top:1.4rem;border-top:1px solid var(--linie);padding-top:.8rem}su
 <section id="wahl" hidden>
 <h1>Reinigungsplan</h1>
 <p id="jetzt"></p>
-<p class="leise">Tippe auf dein Haus, um deine Termine in den Kalender zu übernehmen.</p>
+<p class="leise">Einfach das eigene Haus antippen und die Termine in den Kalender übernehmen.</p>
 <div id="listen"></div>
 </section>
 <section id="haus" hidden>
@@ -39,7 +39,7 @@ details{margin-top:1.4rem;border-top:1px solid var(--linie);padding-top:.8rem}su
 <h1 id="name"></h1>
 <p class="leise">Jede Reinigungswoche geht von Montag bis Sonntag.</p>
 <div id="alle"></div>
-<h2>Deine Termine</h2>
+<h2>Termine</h2>
 <ul id="termine"></ul>
 <details id="mehr"><summary>Anderes Gerät oder Kalender</summary><div id="weitere"></div></details>
 </section>
@@ -72,7 +72,7 @@ function zeige(){
   const aboText=()=>el("p","leise","Beim Abo kommen spätere Änderungen von selbst an.");
   const dateiText=()=>el("p","leise","Mit Erinnerung am Freitag davor um 18 Uhr.");
   if(!t.length){$("mehr").hidden=true;return}$("mehr").hidden=false;
-  if(android){alle.append(el("p","","Tippe bei jedem Termin auf den Knopf. Der Kalender öffnet sich fertig ausgefüllt, du musst nur noch speichern."));w.append(knopf("Alle Termine als Datei (.ics)",datei),dateiText(),knopf("Kalender abonnieren",abo),aboText())}
+  if(android){alle.append(el("p","","Bei jedem Termin den Knopf antippen. Der Kalender öffnet sich fertig ausgefüllt, dann nur noch speichern."));w.append(knopf("Alle Termine als Datei (.ics)",datei),dateiText(),knopf("Kalender abonnieren",abo),aboText())}
   else{alle.append(knopf(ios?"Alle Termine übernehmen":"Alle Termine als Datei (.ics)",datei,true),dateiText(),knopf("Kalender abonnieren",abo),aboText());
     const l=el("ul");for(const d of t){const li=el("li");li.append(el("b","",spanne(d)),knopf("In Google Kalender eintragen",google(h,d)));l.append(li)}w.append(l)}
 }
